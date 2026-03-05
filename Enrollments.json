@@ -18,5 +18,10 @@
     "FirstName": "Michael",
     "LastName": "Samuel",
     "CourseName": "Python 100"
+  },
+  {
+    "FirstName": "Peter",
+    "LastName": "Smith",
+    "CourseName": "Python 100"
   }
 ]

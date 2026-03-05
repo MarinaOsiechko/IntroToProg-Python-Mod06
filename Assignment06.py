@@ -22,16 +22,8 @@ MENU: str = '''
 # FILE_NAME: str = "Enrollments.csv"
 FILE_NAME: str = "Enrollments.json"
 
-# Define the Data Variables and constants
-# student_first_name: str = ''  # Holds the first name of a student entered by the user.
-# student_last_name: str = ''  # Holds the last name of a student entered by the user.
-# course_name: str = ''  # Holds the name of a course entered by the user.
-# student_data: dict = {}  # one row of student data
-# file = None  # Holds a reference to an opened file.
-
 students: list = []  # a table of student data
 menu_choice: str = ''  # Hold the choice made by the user.
-
 
 # Processing -------------------------------------------------- #
 class FileProcessor:
@@ -43,6 +35,32 @@ class FileProcessor:
 
 # When the program starts, read the file data into a list of lists (table)
 # Extract the data from the file
+
+    @staticmethod
+    def read_data_from_file(file_name: str, student_data: list):
+        """
+        When the program starts, the contents of the JSON file are read into
+        the students 2D list of dictionaries using json.load()
+
+        :param file_name:
+        :param student_data:
+        :return:
+        """
+        file = None
+
+        try:
+            file = open(file_name, "r")
+            student_data = json.load(file)
+            file.close()
+        except FileNotFoundError as e:
+            IO.output_error_messages(message="Text file must exist before running the script!", error=e)
+        except Exception as e:
+            IO.output_error_messages(message="There was a non-specific error", error=e)
+        finally:
+            # Check if a file object exists and is still open
+            if file is not None and file.closed == False:
+                file.close()
+        return student_data
 
     @staticmethod
     def write_data_to_file(file_name: str, student_data: list):
@@ -60,38 +78,13 @@ class FileProcessor:
             file = open(file_name, "w")
             json.dump(student_data, file, indent=2)
         except TypeError as e:
-            IO.output_error_messages("Please check that the data is a valid JSON format", e)
+            IO.output_error_messages(message="Please check that the data is a valid JSON format", error=e)
         except Exception as e:
-            IO.output_error_messages("There was a non-specific error!", e)
+            IO.output_error_messages(message="There was a non-specific error!", error=e)
         finally:
             # Check if a file object exists and is still open
             if file is not None and file.closed == False:
                 file.close()
-
-
-def read_data_from_file(file_name: str, student_data: list):
-    """
-    When the program starts, the contents of the JSON file are read into
-    the students 2D list of dictionaries using json.load()
-
-    :param file_name:
-    :param student_data:
-    :return:
-    """
-    file = None
-
-    try:
-        file = open(file_name, "r")
-        student_data = json.load(file)
-    except FileNotFoundError as e:
-        IO.output_error_messages("Text file must exist before running the script!", e)
-    except Exception as e:
-        IO.output_error_messages("There was a non-specific error", e)
-    finally:
-        # Check if a file object exists and is still open
-        if file is not None and file.closed == False:
-            file.close()
-    return student_data
 
 
 # Presentation -------------------------------------------------- #
@@ -119,7 +112,7 @@ class IO:
         print(message, end="\n\n")
         if error is not None:
             print("-- Technical Error Message -- ")
-            print(error.__doc__, type(error), sep="\n")
+            print(error, error.__doc__, type(error), sep="\n")
 
     @staticmethod
     def output_menu(menu: str):
@@ -183,9 +176,9 @@ class IO:
             student_data.append(student)
 
         except ValueError as e:
-            IO.output_error_messages("That value is not the correct type of data!", e)
+            IO.output_error_messages(message="That value is not the correct type of data!", error=e)
         except Exception as e:
-            IO.output_error_messages("There was a non-specific error!", e)
+            IO.output_error_messages(message="There was a non-specific error!", error=e)
         return student_data
 
 
@@ -210,11 +203,11 @@ class IO:
 
 # Beginning of the main body of this script
 # Calling the function
-students = read_data_from_file(file_name=FILE_NAME, student_data=students)
+students = FileProcessor.read_data_from_file(file_name=FILE_NAME, student_data=students)
 
 # Repeat the following tasks
 # Present and Process the data
-while (True):
+while True:
 
     #This section is calling the functions, add the class name so py knows where to find function
     IO.output_menu(menu=MENU)
